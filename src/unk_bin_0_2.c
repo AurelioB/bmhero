@@ -31,8 +31,18 @@ Gfx D_8024C5A0_unk_bin_0_2[] = {
     gsDPSetCycleType(G_CYC_1CYCLE),
     gsSPClearGeometryMode(G_SHADE | G_CULL_BOTH | G_FOG | G_LIGHTING | G_TEXTURE_GEN | G_TEXTURE_GEN_LINEAR | G_LOD |
                           G_SHADING_SMOOTH),
+#if defined(__ANDROID__)
+    // The explosion/highlight billboards in this asset bank are vertical translucent
+    // effects rooted on the ground. RT64's Vulkan decal-depth emulation rejects the
+    // upper part of the billboard against the ground depth, so the effect only shows
+    // near the bottom of the screen. Draw this bank as translucent surface effects on
+    // Android instead of depth decals.
+    gsSPSetGeometryMode(G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
+    gsDPSetRenderMode(G_RM_AA_XLU_SURF, G_RM_AA_XLU_SURF2),
+#else
     gsSPSetGeometryMode(G_ZBUFFER | G_SHADE | G_CULL_BACK | G_LIGHTING | G_SHADING_SMOOTH),
     gsDPSetRenderMode(G_RM_AA_ZB_XLU_DECAL, G_RM_AA_ZB_XLU_DECAL2),
+#endif
     gsDPSetAlphaCompare(G_AC_THRESHOLD),
     gsDPSetAlphaDither(G_AD_DISABLE),
     gsDPSetColorDither(G_CD_DISABLE),
